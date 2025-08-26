@@ -45,9 +45,12 @@ class UploadToCTCommand extends Command
                 $this->error("Failed to retrieve CSRF token.");
                 return self::FAILURE;
             }
+            Log::info('ct-upload | found new files', [
+                'count' => count($files)
+            ]);
 
             foreach ($files as $file) {
-
+          
                 try {
                     $response = $this->churchToolsService->uploadFileToWiki(
                         $file->getPathname(),
