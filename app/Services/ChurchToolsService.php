@@ -4,22 +4,19 @@ namespace App\Services;
 
 use CTApi\CTClient;
 use CTApi\CTConfig;
+use CTApi\Models\Wiki\WikiCategory\WikiCategoryRequest;
 
 class ChurchToolsService
 {
     private string $apiUrl;
     private string $username;
     private string $password;
-    private string $wikiDomain;
-    private string $wikiDomainIdentifier;
 
-    public function __construct(string $apiUrl, string $username, string $password, string $wikiDomain, string $wikiDomainIdentifier)
+    public function __construct(string $apiUrl, string $username, string $password)
     {
         $this->apiUrl = $apiUrl;
         $this->username = $username;
         $this->password = $password;
-        $this->wikiDomain = $wikiDomain;
-        $this->wikiDomainIdentifier = $wikiDomainIdentifier;
 
         $this->configureClient();
     }
@@ -49,6 +46,13 @@ class ChurchToolsService
         }
     }
 
+    public function getPagesForCategory(int $categoryId): array
+    {
+        $category = WikiCategoryRequest::find($categoryId);
+        $pages = $category?->requestPages()->get() ?? [];
+        return $pages;
+    }
+
     /**
      * Führt den Datei-Upload per CURL aus.
      *
@@ -56,20 +60,17 @@ class ChurchToolsService
      * @param string $csrfToken
      * @return string
      */
-    public function uploadFile(string $filepath, string $csrfToken): string
+    public function uploadFileToWiki(string $filepath, string $csrfToken, string $wikiDomain, string $wikiDomainIdentifier): string
     {
         $apiUrl = sprintf(
             "%s/api/files/%s/%s",
             $this->apiUrl,
-            $this->wikiDomain,
-            $this->wikiDomainIdentifier
+            $wikiDomain,
+            $wikiDomainIdentifier
         );
 
         $ch = curl_init($apiUrl);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "content-type:multipart/form-data",
-            "csrf-token:" . $csrfToken
-        ]);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ["content-type:multipart/form-data", "csrf-token:" . $csrfToken]);
 
         // Set Cookie
         $cookie = CTConfig::getSessionCookie();

@@ -33,9 +33,7 @@ class ScansCheckCommand extends Command
         $this->churchToolsService = new ChurchToolsService(
             config('churchtools.api_url'),
             config('churchtools.username'),
-            config('churchtools.password'),
-            config('churchtools.wiki_domain'),
-            config('churchtools.wiki_domain_identifier')
+            config('churchtools.password')
         );
     }
 
@@ -45,7 +43,6 @@ class ScansCheckCommand extends Command
         $dir = $override ? rtrim($override, '/\\') : rtrim(config('scan.in_dir'), '/');
 
         Log::info('scans:check gestartet', ['dir' => $dir]);
-        $this->info("Starting scan in folder: {$dir}");
 
         $destDir = storage_path('app/private');
 
@@ -76,7 +73,13 @@ class ScansCheckCommand extends Command
                 $this->info("Uploading file to Wiki: {$filename}");
 
                 try {
-                    $response = $this->churchToolsService->uploadFile($filepath, $csrfToken);
+                    $response = $this->churchToolsService->uploadFileToWiki(
+                        $filepath,
+                        $csrfToken,
+                        config('churchtools.wiki_domain'),
+                        config('churchtools.wiki_domain_identifier')
+                    );
+                    
                     Log::info('scans:check | upload success', [
                         'file' => $filename,
                         'response' => $response
@@ -108,7 +111,6 @@ class ScansCheckCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info('Processing completed.');
         Log::info('scans:check finished successfully');
         return self::SUCCESS;
     }
