@@ -33,7 +33,6 @@ class GetUuidForWikiPage extends Command
             config('churchtools.username'),
             config('churchtools.password')
         );
-        CTConfig::enableDebugging();
     }
 
     /**
