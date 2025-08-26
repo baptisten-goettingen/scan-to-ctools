@@ -42,8 +42,6 @@ class ScansCheckCommand extends Command
         $override = $this->option('scan-dir');
         $dir = $override ? rtrim($override, '/\\') : rtrim(config('scan.in_dir'), '/');
 
-        Log::info('scans:check gestartet', ['dir' => $dir]);
-
         $destDir = storage_path('app/private');
 
         $result = ScanProcessor::processDirectory(
@@ -111,7 +109,6 @@ class ScansCheckCommand extends Command
             return self::FAILURE;
         }
 
-        Log::info('scans:check finished successfully');
         return self::SUCCESS;
     }
 }
