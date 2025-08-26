@@ -43,6 +43,7 @@ Wichtige .env‑Variablen (Beispiele):
 - CHURCHTOOLS_API_URL=
 - CHURCHTOOLS_USERNAME=
 - CHURCHTOOLS_PASSWORD=
+- CHURCHTOOLS_WIKI_CATEGORY_ID=
 - CHURCHTOOLS_WIKI_DOMAIN=
 - CHURCHTOOLS_WIKI_DOMAIN_IDENTIFIER=
 
@@ -56,13 +57,19 @@ Relevante config‑Dateien:
 Alle Commands mit Artisan aufrufen.
 
 - app:scans-check
-  - Zweck: Prüft das konfigurierte Eingangsverzeichnis, löscht Nicht‑PDFs und verschiebt PDFs nach `storage/app/private`. Lädt PDFs  per ChurchTools‑API hoch.
+  - Zweck: Prüft das konfigurierte Eingangsverzeichnis, löscht Nicht‑PDFs und verschiebt PDFs nach `storage/app/private`. 
   - Usage:
     ```
     php artisan app:scans-check
     php artisan app:scans-check --scan-dir=/pfad/zum/ordner
     ```
-  - Log: Einträge landen in `storage/logs/laravel.log` (Prefix `scans:check`).
+- app:ct-upload
+  - Zweck: Prüft `storage/app/private` auf neue Files. Lädt die Dateien in das konfigurierte ChurchTools‑WIKI hoch und löscht die lokalen Kopien bei Erfolg.
+  - Usage:
+    ```
+    php artisan app:ct-upload
+    ```    
+- Log: Einträge landen in `storage/logs/laravel-$DATUM.log`. (je nach Config von LOG_CHANNEL in .env)
 
 ## Speicherort & Berechtigungen
 Zielordner: `storage/app/private`

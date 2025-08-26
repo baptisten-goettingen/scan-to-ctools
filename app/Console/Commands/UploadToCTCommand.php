@@ -50,7 +50,6 @@ class UploadToCTCommand extends Command
             ]);
 
             foreach ($files as $file) {
-          
                 try {
                     $response = $this->churchToolsService->uploadFileToWiki(
                         $file->getPathname(),
