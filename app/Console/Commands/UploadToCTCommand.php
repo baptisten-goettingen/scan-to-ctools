@@ -59,16 +59,12 @@ class UploadToCTCommand extends Command
                         config('churchtools.wiki_domain_identifier')
                     );
                     
-                    Log::info('ct-upload | upload success', [
-                        'file' => $file->getBasename(),
-                        'response' => $response
-                    ]);
+                    Log::info('ct-upload | upload success', ['file' => $file->getBasename(), 'response' => $response]);
 
                     // Delete file after successful upload
                     if (File::exists($file->getPathname())) {
                         File::delete($file->getPathname());
-                        $this->info("File deleted: {$file->getFilename()}");
-                        Log::info('scans:check | file deleted', ['file' => $file->getBasename()]);
+                        Log::info('ct-upload | file deleted', ['file' => $file->getBasename()]);
                     }
                 } catch (\Exception $e) {
                     $this->error("Upload failed for {$file->getBasename()}: " . $e->getMessage());
