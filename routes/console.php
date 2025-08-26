@@ -8,4 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('app:scans-check')->everyMinute();
+Schedule::command('app:scans-check')->everyThirtySeconds();
+Schedule::command('app:upload-to-ct')->everyMinute();
