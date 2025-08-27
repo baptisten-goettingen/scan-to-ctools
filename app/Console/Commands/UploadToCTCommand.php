@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
 use App\Services\ChurchToolsService;
+use SplFileInfo;
 
 class UploadToCTCommand extends Command
 {
@@ -37,45 +38,61 @@ class UploadToCTCommand extends Command
     }
 
     public function handle(): int
+    {   
+        $this->uploadReciepts();               
+        return self::SUCCESS;
+    }
+
+    private function uploadReciepts() 
     {
-        $files = File::files(storage_path('app/private'));
+        $reciepts = File::files(storage_path('app/private/reciepts'));
+        
         if (!empty($files)) {
-            $csrfToken = $this->churchToolsService->getCsrfToken();
-            if (!$csrfToken) {
-                $this->error("Failed to retrieve CSRF token.");
-                return self::FAILURE;
-            }
-            Log::info('ct-upload | found new files', [
-                'count' => count($files)
-            ]);
-
-            foreach ($files as $file) {
-                try {
-                    $response = $this->churchToolsService->uploadFileToWiki(
-                        $file->getPathname(),
-                        $csrfToken,
-                        config('churchtools.wiki_domain'),
-                        config('churchtools.wiki_domain_identifier')
-                    );
-                    
-                    Log::info('ct-upload | upload success', ['file' => $file->getBasename(), 'response' => $response]);
-
-                    // Delete file after successful upload
-                    if (File::exists($file->getPathname())) {
-                        File::delete($file->getPathname());
-                        Log::info('ct-upload | file deleted', ['file' => $file->getBasename()]);
-                    }
-                } catch (\Exception $e) {
-                    $this->error("Upload failed for {$file->getBasename()}: " . $e->getMessage());
-                    Log::error('ct-upload | upload failed', [
-                        'file' => $file->getBasename(),
-                        'error' => $e->getMessage(),
-                        'trace' => $e->getTraceAsString(),
-                    ]);
-                    $result['errors'][] = "Upload failed: {$file->getBasename()}";
-                }
+        Log::info('ct-upload | reciepts | found new files', [
+            'count' => count($reciepts)
+        ]);
+        
+        foreach ($reciepts as $file) {      
+            try {
+                $this->uploadToChurchToolsAndDelete($file);
+            } catch (\Exception $e) {
+                $this->error("Upload failed for {$file->getBasename()}: " . $e->getMessage());
+                Log::error('ct-upload | upload failed', [
+                    'file' => $file->getBasename(),
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
             }
         }
-        return self::SUCCESS;
+        }
+    }
+
+    private function uploadToChurchToolsAndDelete(SplFileInfo $file): void
+    {
+        $response = $this->churchToolsService->uploadFileToWiki(
+            $file->getPathname(),
+            $this->getCsrfToken(),
+            config('churchtools.wiki_domain'),
+            config('churchtools.wiki_domain_identifier')
+        );
+
+        Log::info('ct-upload | upload success', ['file' => $file->getBasename(), 'response' => $response]);
+
+        // Delete file after successful upload
+        if (File::exists($file->getPathname())) {
+            File::delete($file->getPathname());
+            Log::info('ct-upload | file deleted', ['file' => $file->getBasename()]);
+        }
+    }
+
+    private function getCsrfToken(): ?string
+    {
+           $csrfToken = $this->churchToolsService->getCsrfToken();
+           if (!$csrfToken) {
+               $this->error("Failed to retrieve CSRF token.");
+               return self::FAILURE;
+           }
+
+           return $csrfToken;
     }
 }
