@@ -58,29 +58,30 @@ class UploadToCTCommand extends Command
         $reciepts = File::files(storage_path('app/private/reciepts'));
         
         if (!empty($reciepts)) {
-            Log::info('ct-upload | reciepts | found new files', [
-                'count' => count($reciepts)
-            ]);
+            Log::info('ct-upload | reciepts | found new files', ['count' => count($reciepts)]);
 
             foreach ($reciepts as $file) {      
-             $this->uploadToChurchToolsAndDelete($file);
+                $this->uploadToChurchToolsAndDelete(
+                    $file,
+                    config('churchtools.wiki_domain'),
+                    config('churchtools.wiki_domain_identifier')
+                );
             }
         }
     }
 
-    private function uploadToChurchToolsAndDelete(SplFileInfo $file): void
+    private function uploadToChurchToolsAndDelete(SplFileInfo $file, string $destinationWikiId, string $destinationWikiPageUuid): void
     {
-        $this->uploadToChurchTools($file);
+        $this->uploadToChurchTools($file, $destinationWikiId, $destinationWikiPageUuid);
         $this->deleteFile($file);
     }
 
-    private function uploadToChurchTools(SplFileInfo $file): void
+    private function uploadToChurchTools(SplFileInfo $file, string $destinationWikiId, string $destinationWikiPageUuid): void
     {
         $response = $this->churchToolsService->uploadFileToWiki(
             $file->getPathname(),
-            $this->getCsrfToken(),
-            config('churchtools.wiki_domain'),
-            config('churchtools.wiki_domain_identifier')
+            $destinationWikiId,
+            $destinationWikiPageUuid
         );
 
         Log::info('ct-upload | upload to ct success', ['file' => $file->getBasename(), 'response' => $response]);
@@ -100,7 +101,6 @@ class UploadToCTCommand extends Command
     {
            $csrfToken = $this->churchToolsService->getCsrfToken();
            if (!$csrfToken) {
-               $this->error("Failed to retrieve CSRF token.");
                return self::FAILURE;
            }
 

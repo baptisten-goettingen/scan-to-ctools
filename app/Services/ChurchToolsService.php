@@ -60,8 +60,9 @@ class ChurchToolsService
      * @param string $csrfToken
      * @return string
      */
-    public function uploadFileToWiki(string $filepath, string $csrfToken, string $wikiDomain, string $wikiDomainIdentifier): string
+    public function uploadFileToWiki(string $filepath, string $wikiDomain, string $wikiDomainIdentifier): string
     {
+        $csrfToken = $this->getCsrfToken();
         $apiUrl = sprintf(
             "%s/api/files/%s/%s",
             $this->apiUrl,
@@ -87,4 +88,6 @@ class ChurchToolsService
 
         return $resultString;
     }
+
+
 }
