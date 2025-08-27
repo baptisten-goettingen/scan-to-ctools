@@ -54,7 +54,7 @@ class ScanProcessor
 
                 if ($movedFlag) {
                     $moved[] = basename($target);
-                    if ($printer) { $printer("Verschoben: {$filename} -> {$target}"); }
+                    if ($printer) { $printer("Moved: {$filename} -> {$target}"); }
                     if ($logger) { $logger('info', 'pdf moved', ['from' => $path, 'to' => $target]); }
                 } else {
                     $errors[] = "Move failed for {$filename}";

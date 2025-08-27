@@ -4,7 +4,8 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use App\Services\ScanProcessor;
+use App\Services\ScanForRecieptsService;
+
 
 class ScansCheckCommand extends Command
 {
@@ -13,32 +14,20 @@ class ScansCheckCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'app:scans-check {--scan-dir= : Optional override for scan directory}';
+    protected $signature = 'app:scans-check';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Checks the SCAN_IN folder for new files, moves PDFs, and uploads them to the ChurchTools Wiki.';
+    protected $description = 'Checks the SCAN_IN sub folders for new files, moves PDFs, and uploads them to the ChurchTools Wiki.';
     
     public function handle(): int
-    {
-        $override = $this->option('scan-dir');
-        $dir = $override ? rtrim($override, '/\\') : rtrim(config('scan.in_dir'), '/');
-
-        $destDir = storage_path('app/private');
-
-        $result = ScanProcessor::processDirectory(
-            $dir,
-            $destDir,
-            function ($level, $message, $context = []) {
-                Log::{$level}('scans:check | ' . $message, $context);
-            },
-            function ($line) {
-                $this->line($line);
-            }
-        );
+    { 
+        Log::debug("scans:check | Started scan check.");
+        $scanForRecieptsService = new ScanForRecieptsService();
+        $result = array_merge($scanForRecieptsService->scanForReciepts());
 
         foreach ($result['deleted'] as $d) {
             $this->line("Deleted (not a PDF): {$d}");
@@ -51,6 +40,10 @@ class ScansCheckCommand extends Command
             return self::FAILURE;
         }
 
+        Log::debug("scans:check | Handled ". count($result['moved']) . " new files, ".count($result['deleted'])." deleted files, " . count($result['errors']) . " errors.");
+
         return self::SUCCESS;
     }
+
+    
 }
