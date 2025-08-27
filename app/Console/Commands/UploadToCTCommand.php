@@ -39,7 +39,17 @@ class UploadToCTCommand extends Command
 
     public function handle(): int
     {   
-        $this->uploadReciepts();               
+        try {
+            $this->uploadReciepts();    
+        } catch (\Exception $e) {
+            Log::error('ct-upload | upload to CT failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return self::FAILURE;
+            }
+                  
         return self::SUCCESS;
     }
 
@@ -47,27 +57,24 @@ class UploadToCTCommand extends Command
     {
         $reciepts = File::files(storage_path('app/private/reciepts'));
         
-        if (!empty($files)) {
-        Log::info('ct-upload | reciepts | found new files', [
-            'count' => count($reciepts)
-        ]);
-        
-        foreach ($reciepts as $file) {      
-            try {
-                $this->uploadToChurchToolsAndDelete($file);
-            } catch (\Exception $e) {
-                $this->error("Upload failed for {$file->getBasename()}: " . $e->getMessage());
-                Log::error('ct-upload | upload failed', [
-                    'file' => $file->getBasename(),
-                    'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString(),
-                ]);
+        if (!empty($reciepts)) {
+            Log::info('ct-upload | reciepts | found new files', [
+                'count' => count($reciepts)
+            ]);
+
+            foreach ($reciepts as $file) {      
+             $this->uploadToChurchToolsAndDelete($file);
             }
-        }
         }
     }
 
     private function uploadToChurchToolsAndDelete(SplFileInfo $file): void
+    {
+        $this->uploadToChurchTools($file);
+        $this->deleteFile($file);
+    }
+
+    private function uploadToChurchTools(SplFileInfo $file): void
     {
         $response = $this->churchToolsService->uploadFileToWiki(
             $file->getPathname(),
@@ -76,8 +83,12 @@ class UploadToCTCommand extends Command
             config('churchtools.wiki_domain_identifier')
         );
 
-        Log::info('ct-upload | upload success', ['file' => $file->getBasename(), 'response' => $response]);
+        Log::info('ct-upload | upload to ct success', ['file' => $file->getBasename(), 'response' => $response]);
+    }
 
+
+    private function deleteFile(SplFileInfo $file): void
+    {
         // Delete file after successful upload
         if (File::exists($file->getPathname())) {
             File::delete($file->getPathname());
