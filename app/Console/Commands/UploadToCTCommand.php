@@ -67,6 +67,8 @@ class UploadToCTCommand extends Command
                     config('churchtools.wiki_domain_identifier')
                 );
             }
+        } else {
+              Log::debug('ct-upload | reciepts | found NO new files');
         }
     }
 
@@ -90,10 +92,9 @@ class UploadToCTCommand extends Command
 
     private function deleteFile(SplFileInfo $file): void
     {
-        // Delete file after successful upload
         if (File::exists($file->getPathname())) {
             File::delete($file->getPathname());
-            Log::info('ct-upload | file deleted', ['file' => $file->getBasename()]);
+            Log::debug('ct-upload | file deleted', ['file' => $file->getBasename()]);
         }
     }
 
