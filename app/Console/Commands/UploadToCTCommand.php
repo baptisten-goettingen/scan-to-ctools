@@ -74,11 +74,11 @@ class UploadToCTCommand extends Command
 
     private function uploadToChurchToolsAndDelete(SplFileInfo $file, string $destinationWikiId, string $destinationWikiPageUuid): void
     {
-        $this->uploadToChurchTools($file, $destinationWikiId, $destinationWikiPageUuid);
+        $this->uploadToChurchToolsWikiPage($file, $destinationWikiId, $destinationWikiPageUuid);
         $this->deleteFile($file);
     }
 
-    private function uploadToChurchTools(SplFileInfo $file, string $destinationWikiId, string $destinationWikiPageUuid): void
+    private function uploadToChurchToolsWikiPage(SplFileInfo $file, string $destinationWikiId, string $destinationWikiPageUuid): void
     {
         $response = $this->churchToolsService->uploadFileToWiki(
             $file->getPathname(),
@@ -96,15 +96,5 @@ class UploadToCTCommand extends Command
             File::delete($file->getPathname());
             Log::debug('ct-upload | file deleted', ['file' => $file->getBasename()]);
         }
-    }
-
-    private function getCsrfToken(): ?string
-    {
-           $csrfToken = $this->churchToolsService->getCsrfToken();
-           if (!$csrfToken) {
-               return self::FAILURE;
-           }
-
-           return $csrfToken;
     }
 }
