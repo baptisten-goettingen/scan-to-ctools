@@ -21,8 +21,6 @@ class ScanProcessor
 
         [$srcDir, $destDir] = self::normalizePaths($srcDir, $destDir);
 
-        if ($logger) { $logger('debug', 'scans:process started', ['src' => $srcDir, 'dest' => $destDir]); }
-
         if (!is_dir($srcDir)) {
             $errors[] = "Source directory missing: {$srcDir}";
             if ($logger) { $logger('error', 'scans:process | src invalid', ['src' => $srcDir]); }
@@ -65,8 +63,6 @@ class ScanProcessor
                 if ($logger) { $logger('error', 'processing exception', ['file' => $path, 'error' => $e->getMessage()]); }
             }
         }
-
-        if ($logger) { $logger('debug', 'scans:process finished', ['moved' => count($moved), 'deleted' => count($deleted), 'errors' => $errors]); }
 
         return compact('moved', 'deleted', 'errors');
     }
