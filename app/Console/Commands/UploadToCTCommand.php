@@ -63,8 +63,8 @@ class UploadToCTCommand extends Command
             foreach ($reciepts as $file) {      
                 $this->uploadToChurchToolsAndDelete(
                     $file,
-                    config('churchtools.wiki_domain'),
-                    config('churchtools.wiki_domain_identifier')
+                    config('churchtools.file_destinations.reciepts.wiki_id'),
+                    config('churchtools.file_destinations.reciepts.wiki_page_id')
                 );
             }
         } else {

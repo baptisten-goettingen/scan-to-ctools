@@ -21,20 +21,12 @@ class ChurchToolsService
         $this->configureClient();
     }
 
-    /**
-     * Konfiguriert den ChurchTools API Client.
-     */
     private function configureClient(): void
     {
         CTConfig::setApiUrl($this->apiUrl);
         CTConfig::authWithCredentials($this->username, $this->password);
     }
 
-    /**
-     * Holt den CSRF-Token von der ChurchTools API.
-     *
-     * @return string|null
-     */
     public function getCsrfToken(): ?string
     {
         try {
@@ -53,13 +45,6 @@ class ChurchToolsService
         return $pages;
     }
 
-    /**
-     * Führt den Datei-Upload per CURL aus.
-     *
-     * @param string $filepath
-     * @param string $csrfToken
-     * @return string
-     */
     public function uploadFileToWiki(string $filepath, string $wikiDomain, string $wikiDomainIdentifier): string
     {
         $csrfToken = $this->getCsrfToken();
@@ -73,7 +58,6 @@ class ChurchToolsService
         $ch = curl_init($apiUrl);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ["content-type:multipart/form-data", "csrf-token:" . $csrfToken]);
 
-        // Set Cookie
         $cookie = CTConfig::getSessionCookie();
         if ($cookie != null) {
             curl_setopt($ch, CURLOPT_COOKIE, $cookie["Name"] . '=' . $cookie["Value"]);
