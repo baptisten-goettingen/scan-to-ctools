@@ -40,8 +40,12 @@ class ScansCheckCommand extends Command
             return self::FAILURE;
         }
 
-        Log::debug("scans:check | Handled ". count($result['moved']) . " new files, ".count($result['deleted'])." deleted files, " . count($result['errors']) . " errors.");
-
+        Log::debug("scans:check | Finished.", [
+            'moved' => $result['moved'],
+            'deleted' => $result['deleted'],
+            'errors' => $result['errors'],
+        ]);
+        
         return self::SUCCESS;
     }
 
