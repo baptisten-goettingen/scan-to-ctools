@@ -24,19 +24,6 @@ class UploadToCTCommand extends Command
      */
     protected $description = 'Uploads files to CT Wiki from the private storage directory.';
     
-    private ChurchToolsService $churchToolsService;
-
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->churchToolsService = new ChurchToolsService(
-            config('churchtools.api_url'),
-            config('churchtools.username'),
-            config('churchtools.password')
-        );
-    }
-
     public function handle(): int
     {   
         try {
@@ -58,6 +45,7 @@ class UploadToCTCommand extends Command
         $reciepts = File::files(storage_path('app/private/reciepts'));
         
         if (!empty($reciepts)) {
+
             Log::info('ct-upload | reciepts | found new files', ['count' => count($reciepts)]);
 
             foreach ($reciepts as $file) {      
@@ -80,7 +68,14 @@ class UploadToCTCommand extends Command
 
     private function uploadToChurchToolsWikiPage(SplFileInfo $file, string $destinationWikiId, string $destinationWikiPageUuid): void
     {
-        $response = $this->churchToolsService->uploadFileToWiki(
+        
+        $churchToolsService = new ChurchToolsService(
+            config('churchtools.api_url'),
+            config('churchtools.username'),
+            config('churchtools.password')
+        );
+        
+        $response = $churchToolsService->uploadFileToWiki(
             $file->getPathname(),
             $destinationWikiId,
             $destinationWikiPageUuid
