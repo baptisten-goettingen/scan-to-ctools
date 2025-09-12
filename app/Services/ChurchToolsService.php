@@ -4,6 +4,7 @@ namespace App\Services;
 
 use CTApi\CTClient;
 use CTApi\CTConfig;
+
 use CTApi\Models\Wiki\WikiCategory\WikiCategoryRequest;
 
 class ChurchToolsService
@@ -23,6 +24,7 @@ class ChurchToolsService
 
     private function configureClient(): void
     {
+        CTConfig::enableDebugging();
         CTConfig::setApiUrl($this->apiUrl);
         CTConfig::authWithCredentials($this->username, $this->password);
     }

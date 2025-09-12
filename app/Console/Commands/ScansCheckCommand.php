@@ -21,7 +21,7 @@ class ScansCheckCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Checks the SCAN_IN sub folders for new files, moves PDFs, and uploads them to the ChurchTools Wiki.';
+    protected $description = 'Checks the SCAN_IN sub folders for new files, moves PDFs to the reciepts folder and deletes non-PDF files.';
     
     public function handle(): int
     { 
