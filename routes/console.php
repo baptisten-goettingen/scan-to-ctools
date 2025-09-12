@@ -9,4 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('app:scans-check')->everyThirtySeconds();
-Schedule::command('app:upload-to-ct')->everyMinute();
+Schedule::command('app:upload-to-ct')->everyTenMinutes();
