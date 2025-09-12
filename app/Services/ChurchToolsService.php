@@ -24,7 +24,6 @@ class ChurchToolsService
 
     private function configureClient(): void
     {
-        CTConfig::enableDebugging();
         CTConfig::setApiUrl($this->apiUrl);
         CTConfig::authWithCredentials($this->username, $this->password);
     }
