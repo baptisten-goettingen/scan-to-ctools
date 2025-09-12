@@ -6,6 +6,7 @@ use CTApi\CTClient;
 use CTApi\CTConfig;
 
 use CTApi\Models\Wiki\WikiCategory\WikiCategoryRequest;
+use Illuminate\Support\Facades\Log;
 
 class ChurchToolsService
 {
@@ -15,6 +16,7 @@ class ChurchToolsService
 
     public function __construct(string $apiUrl, string $username, string $password)
     {
+         Log::info('ChurchToolsService instantiated', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS));
         $this->apiUrl = $apiUrl;
         $this->username = $username;
         $this->password = $password;

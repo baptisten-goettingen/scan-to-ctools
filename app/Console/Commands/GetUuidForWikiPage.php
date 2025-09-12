@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Services\ChurchToolsService;
-use CTApi\CTConfig;
 
 class GetUuidForWikiPage extends Command
 {
@@ -22,25 +21,18 @@ class GetUuidForWikiPage extends Command
      */
     protected $description = 'Returns the UUID for a given wiki page ID from ChurchTools.';
 
-    private ChurchToolsService $churchToolsService;
-
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->churchToolsService = new ChurchToolsService(
-            config('churchtools.api_url'),
-            config('churchtools.username'),
-            config('churchtools.password')
-        );
-    }
-
     /**
      * Execute the console command.
      */
     public function handle()
     {
-        $pages = $this->churchToolsService->getPagesForCategory(
+        $churchToolsService = new ChurchToolsService(
+            config('churchtools.api_url'),
+            config('churchtools.username'),
+            config('churchtools.password')
+        );
+
+        $pages = $churchToolsService->getPagesForCategory(
             config('churchtools.wiki_category_id')
         );
 
